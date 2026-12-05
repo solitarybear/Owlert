@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Half-asleep owl. Source: docs/logo.svg (120x120), scaled to fit the adaptive-icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="0.72" android:scaleY="0.72" android:translateX="10.8" android:translateY="10.1">
+        <path android:fillColor="#FF4B5563" android:pathData="M33,42 L38,24 L51,35 Z M87,42 L82,24 L69,35 Z" />
+        <path android:fillColor="#FF4B5563" android:pathData="M58,30 H62 A30,30 0 0 1 92,60 V68 A30,30 0 0 1 62,98 H58 A30,30 0 0 1 28,68 V60 A30,30 0 0 1 58,30 Z" />
+        <path android:fillColor="#FFFAC775" android:pathData="M34,57 A13,13 0 1 1 60,57 A13,13 0 1 1 34,57 Z" />
+        <path android:fillColor="#FF111827" android:pathData="M41.5,57 A5.5,5.5 0 1 1 52.5,57 A5.5,5.5 0 1 1 41.5,57 Z" />
+        <path android:fillColor="#FF374151" android:pathData="M60,57 A13,13 0 1 1 86,57 A13,13 0 1 1 60,57 Z" />
+        <path android:strokeColor="#FFFAC775" android:strokeWidth="3.2" android:strokeLineCap="round" android:pathData="M63,58 Q73,66 83,58" />
+        <path android:fillColor="#FFFAC775" android:pathData="M55,70 L60,79 L65,70 Z" />
+    </group>
+</vector>

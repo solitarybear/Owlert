@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512">
+  <title>Owlert</title>
+  <!-- Half-asleep owl: one eye sleeps, one eye watches. -->
+  <rect width="120" height="120" rx="26" fill="#111827"/>
+  <path d="M33,42 L38,24 L51,35 Z M87,42 L82,24 L69,35 Z" fill="#4B5563"/>
+  <path d="M58,30 H62 A30,30 0 0 1 92,60 V68 A30,30 0 0 1 62,98 H58 A30,30 0 0 1 28,68 V60 A30,30 0 0 1 58,30 Z" fill="#4B5563"/>
+  <circle cx="47" cy="57" r="13" fill="#FAC775"/>
+  <circle cx="47" cy="57" r="5.5" fill="#111827"/>
+  <circle cx="73" cy="57" r="13" fill="#374151"/>
+  <path d="M63,58 Q73,66 83,58" stroke="#FAC775" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  <path d="M55,70 L60,79 L65,70 Z" fill="#FAC775"/>
+</svg>
