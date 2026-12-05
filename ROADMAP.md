@@ -18,6 +18,30 @@ What's done, and what we plan to build next. Tick items off as they ship.
 
 ## Next up
 
+### 0. Priority: installs blocked by Play Protect (found after v1.0.0)
+**Problem:** Google Play Protect's *Enhanced fraud protection* (on by default in India and some other
+countries) blocks apps installed from a browser / file manager / chat app if they ask for
+`RECEIVE_SMS` or `READ_SMS` (also Notification access and Accessibility). Owlert asks for
+`RECEIVE_SMS` to catch the EMERGENCY reply, so the v1.0.0 APK from Releases is blocked with no
+"Install anyway" button. USB (`adb install`) still works. Workaround for now is in the README.
+
+Options for the next version:
+
+| Option | How the emergency gets through | Install blocked? | Notes |
+|---|---|---|---|
+| **A. Call-again rule** | Auto-SMS says "if it's an emergency, **call again within 2 min**"; a second call from the same number rings loudly | No (only `SEND_SMS`) | Simplest. Works for landlines too. Risk: people who redial out of habit wake you; strikes still apply |
+| **B. "Call me on WhatsApp"** (owner's idea) | Auto-SMS says "I'm asleep. If it's an emergency, **call me on WhatsApp**" and WhatsApp calls simply ring normally | No (only `SEND_SMS`) | Owlert only silences SIM calls, so WhatsApp calls already ring by themselves. No filtering, strikes or keyword on WhatsApp. Caller needs WhatsApp + internet. If you use Do Not Disturb at night, WhatsApp must be added as an allowed app |
+| **C. Two builds** | Full build (SMS keyword, current) + "Lite" build (A and/or B, no SMS reading) | Lite: no | Gradle product flavors; Releases page offers both APKs with a short "which one?" note |
+| **D. Play Store** | Keep everything | No | Needs a Play developer account, privacy policy and Google's approval for SMS permissions, which is usually refused for apps that aren't the default SMS app |
+
+Leaning: **C**, where the Lite build uses **A + B together** ("call again within 2 min, or call me
+on WhatsApp"). To check before building: that `SEND_SMS` alone really isn't blocked (build a test
+APK and install it from the browser on a phone with fraud protection on).
+
+Also coming: Google's **developer verification** for sideloaded apps (rolling out country by country
+from 2026). When it reaches India, the APK may need to be registered to a verified developer account
+to install on certified phones. Keep an eye on it.
+
 ### 1. WhatsApp calls (and other internet calls)
 Today WhatsApp calls are invisible to the app: Android only lets call screening apps see SIM calls.
 
@@ -31,7 +55,8 @@ Plan:
 Known limits to keep in mind:
 - Unknown WhatsApp callers can't be matched by number.
 - Fragile: a WhatsApp update can change its notifications.
-- Notification access is a "restricted setting" on sideloaded apps.
+- Notification access is a "restricted setting" on sideloaded apps, and asking for it also triggers
+  the Play Protect install block (see section 0), so this would have to live in the full build only.
 - Same approach could later cover Telegram, Signal, Google Meet.
 
 Workarounds until then: WhatsApp → Settings → Privacy → Calls → *Silence unknown callers*, or Samsung

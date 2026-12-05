@@ -39,6 +39,23 @@ blocked numbers can't.
 3. If Google Play Protect warns about an unknown app, choose **More details → Install anyway**.
    This happens with any app installed outside the Play Store.
 
+### "App blocked to protect your device"?
+In some countries (India included) Google Play Protect has **Enhanced fraud protection**: it blocks
+apps installed from a browser, file manager or chat app if they can **read incoming SMS**, because
+scam apps use that to steal bank OTPs. Owlert needs it to see the **EMERGENCY** reply, so it gets
+blocked, and there is no "Install anyway" button. The app is not harmful; it never reads other SMS
+and has no internet permission (the code is all here to check).
+
+Two ways to install it anyway:
+
+- **Pause Play Protect for a minute:** Play Store → your profile picture → **Play Protect** → ⚙️ →
+  turn off **Scan apps with Play Protect** → install Owlert → **turn it back on**. Only do this if
+  you trust the app.
+- **Install over USB from a computer** (developers): turn on USB debugging, then
+  `adb install Owlert-vX.Y.Z.apk`. Play Protect doesn't apply this block to USB installs.
+
+A version that installs without this block is on the [roadmap](ROADMAP.md).
+
 ## First-run setup
 
 Open the app; the **Home** tab has a checklist with an **Allow** button for each item:
@@ -60,6 +77,8 @@ Then turn on the switch at the top, and press **Test emergency alarm** to check 
 
 ## Known limits
 
+- **Play Protect may block the install** in some countries because the app reads SMS replies; see
+  [above](#app-blocked-to-protect-your-device).
 - **WhatsApp and other internet calls aren't screened.** Android only lets apps screen SIM calls.
   This is planned; see the [roadmap](ROADMAP.md).
 - Landlines can't receive or send SMS, so add family landlines to a group with "Always ring" on.
