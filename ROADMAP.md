@@ -15,6 +15,7 @@ What's done, and what we plan to build next. Tick items off as they ship.
 - [x] Number matching ignores +91, spaces and leading 0 (last 10 digits)
 - [x] Choose alarm sound: built-in sounds or your own audio file
 - [x] Activity log, callers list with reset / block / forget / add to group
+- [x] v1.0.1: EMERGENCY replies sent as chat messages (RCS) are caught from the messaging app's notification
 
 ## Next up
 
@@ -24,6 +25,10 @@ countries) blocks apps installed from a browser / file manager / chat app if the
 `RECEIVE_SMS` or `READ_SMS` (also Notification access and Accessibility). Owlert asks for
 `RECEIVE_SMS` to catch the EMERGENCY reply, so the v1.0.0 APK from Releases is blocked with no
 "Install anyway" button. USB (`adb install`) still works. Workaround for now is in the README.
+
+Note: since v1.0.1 the full build also asks for **Notification access** (to catch chat/RCS replies),
+which is on the same blocked list, so the Lite build would need to drop that too. Chat replies are a
+second reason for option A: "call again" works no matter which messaging app the caller uses.
 
 Options for the next version:
 

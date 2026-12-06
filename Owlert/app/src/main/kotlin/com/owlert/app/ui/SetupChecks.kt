@@ -3,6 +3,7 @@ package com.owlert.app.ui
 import android.Manifest
 import android.app.NotificationManager
 import android.app.role.RoleManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -10,6 +11,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.core.app.NotificationManagerCompat
+import com.owlert.app.telephony.ChatReplyListener
 
 /** Everything Owlert needs from the system, and how to ask for it. */
 enum class SetupItem(val title: String, val why: String, val required: Boolean) {
@@ -20,6 +23,11 @@ enum class SetupItem(val title: String, val why: String, val required: Boolean) 
   ),
   SMS("SMS permissions", "Send the auto-reply and read EMERGENCY replies.", true),
   NOTIFICATIONS("Notifications", "Needed to show the emergency alarm.", true),
+  CHAT_REPLIES(
+    "Chat replies (notification access)",
+    "Catches EMERGENCY replies sent as chat messages (RCS, blue bubbles in Google Messages), which don't arrive as SMS. Owlert only looks at messaging-app notifications for the keyword.",
+    false,
+  ),
   DND_ACCESS("Do Not Disturb access", "Lets an emergency turn Do Not Disturb off so you actually hear it.", false),
   FULL_SCREEN("Full-screen alerts", "Shows the emergency alarm over the lock screen.", false),
   CONTACTS(
@@ -37,6 +45,7 @@ object SetupChecks {
       SetupItem.SMS -> granted(context, Manifest.permission.SEND_SMS) && granted(context, Manifest.permission.RECEIVE_SMS)
       SetupItem.NOTIFICATIONS ->
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || granted(context, Manifest.permission.POST_NOTIFICATIONS)
+      SetupItem.CHAT_REPLIES -> NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
       SetupItem.DND_ACCESS -> context.getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted
       SetupItem.FULL_SCREEN ->
         Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
@@ -61,6 +70,14 @@ object SetupChecks {
     return when (item) {
       SetupItem.CALL_SCREENING ->
         context.getSystemService(RoleManager::class.java).createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
+      SetupItem.CHAT_REPLIES ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+          Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+            .putExtra(
+              Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+              ComponentName(context, ChatReplyListener::class.java).flattenToString(),
+            )
+        else Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
       SetupItem.DND_ACCESS -> Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
       SetupItem.FULL_SCREEN ->
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)

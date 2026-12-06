@@ -24,6 +24,7 @@ import com.owlert.app.data.Store
 object EmergencyAlarm {
   private const val TAG = "Owlert"
   private const val CHANNEL_PREFIX = "emergency_alarm_"
+  private const val SILENT_CHANNEL = "emergency_visual"
   const val NOTIFICATION_ID = 911
   const val EXTRA_NUMBER = "number"
 
@@ -78,16 +79,45 @@ object EmergencyAlarm {
         .onFailure { Log.w(TAG, "volume $stream", it) }
     }
 
+    // Preferred: our own looping player in a foreground service (can't be cut off by other
+    // notification sounds). Android may refuse to start it from the background; then fall back.
+    val started = runCatching {
+      context.startForegroundService(Intent(context, AlarmSoundService::class.java).putExtra(EXTRA_NUMBER, number))
+    }.onFailure { Log.w(TAG, "Alarm service refused; using notification sound", it) }.isSuccess
+    if (!started) notifyWithSound(context, number)
+  }
+
+  /** Fallback: alarm notification that plays and repeats its own sound. */
+  fun notifyWithSound(context: Context, number: String) {
+    val nm = context.getSystemService(NotificationManager::class.java)
     val channelId = ensureChannel(context)
     nm.cancel(NOTIFICATION_ID) // so a repeat (e.g. a test) plays the sound again
     nm.notify(NOTIFICATION_ID, buildNotification(context, number, channelId))
   }
 
+  /** Channel for the alarm notification while [AlarmSoundService] plays the sound itself. */
+  fun ensureSilentChannel(context: Context): String {
+    val nm = context.getSystemService(NotificationManager::class.java)
+    if (nm.getNotificationChannel(SILENT_CHANNEL) == null) {
+      nm.createNotificationChannel(
+        NotificationChannel(SILENT_CHANNEL, "Emergency alarm screen", NotificationManager.IMPORTANCE_HIGH).apply {
+          description = "Shows the emergency alarm while Owlert plays the alarm sound"
+          setSound(null, null)
+          enableVibration(false)
+          setBypassDnd(true)
+          lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+      )
+    }
+    return SILENT_CHANNEL
+  }
+
   fun stop(context: Context) {
+    runCatching { context.stopService(Intent(context, AlarmSoundService::class.java)) }
     context.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
   }
 
-  private fun buildNotification(context: Context, number: String, channelId: String): Notification {
+  fun buildNotification(context: Context, number: String, channelId: String): Notification {
     val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     val fullScreen =
       PendingIntent.getActivity(

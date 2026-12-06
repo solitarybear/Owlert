@@ -66,7 +66,8 @@ Open the app; the **Home** tab has a checklist with an **Allow** button for each
 | SMS | Send the auto-reply and read EMERGENCY replies | Required |
 | Notifications | Show the emergency alarm | Required |
 | Do Not Disturb access | Lets an emergency turn DND off | Recommended |
-| Contacts | Screen calls from saved contacts too, show names, use groups | Recommended |
+| Chat replies (Notification access) | Catch EMERGENCY replies sent as **chat messages** (RCS, the blue bubbles in Google Messages), which don't arrive as SMS | Recommended |
+| Contacts | Screen calls from saved contacts too, show names, use groups, match chat replies to callers | Recommended |
 | Full-screen alerts | Alarm over the lock screen | Recommended |
 | Unrestricted battery | Stops the phone putting the app to sleep | Recommended |
 
@@ -82,12 +83,17 @@ Then turn on the switch at the top, and press **Test emergency alarm** to check 
 - **WhatsApp and other internet calls aren't screened.** Android only lets apps screen SIM calls.
   This is planned; see the [roadmap](ROADMAP.md).
 - Landlines can't receive or send SMS, so add family landlines to a group with "Always ring" on.
+- **Chat (RCS) replies** are read from the Google Messages / Samsung Messages notification, so they
+  only work with Notification access on. The notification shows a saved contact's **name** (Owlert
+  matches it to the caller through your contacts) or an unsaved sender's **number**.
 - Hidden numbers are silenced at night with no SMS (there's no number to text).
 - Auto-replies are normal SMS and use your SMS plan.
 
 ## Privacy
 
 Everything stays on your phone. The app has no internet permission, no accounts, no analytics.
+SMS and messaging-app notifications are only checked for your emergency keyword; anything else is
+ignored straight away and never saved. Notifications from other apps are ignored completely.
 Call history, groups and settings are stored only in the app's private storage.
 
 ## For developers

@@ -132,6 +132,38 @@ class CallFilterEngineTest {
   }
 
   @Test
+  fun sameReplyTwice_wakesOnlyOnce() {
+    // A chat reply can arrive both as SMS and as the messaging app's notification.
+    var s = call(AppState(), at(23, 0)).state
+    val first = engine.onSmsReceived(s, settings, caller, "EMERGENCY", at(23, 1))
+    assertTrue(first.value is SmsDecision.Wake)
+    s = first.state
+    val again = engine.onSmsReceived(s, settings, caller, "EMERGENCY", at(23, 1) + 5_000)
+    assertEquals(SmsDecision.Ignore, again.value)
+    assertEquals(s.log.size, again.state.log.size) // silent: no "ignored" noise in the log
+  }
+
+  @Test
+  fun alwaysRingPerson_canWakeAgainLater() {
+    var s = engine.addToAllowlist(AppState(), caller)
+    s = engine.onSmsReceived(s, settings, caller, "EMERGENCY", at(23, 0)).state
+    assertEquals(SmsDecision.Ignore, engine.onSmsReceived(s, settings, caller, "EMERGENCY", at(23, 1)).value)
+    assertTrue(engine.onSmsReceived(s, settings, caller, "EMERGENCY", at(23, 30)).value is SmsDecision.Wake)
+  }
+
+  @Test
+  fun replyCandidates_recentCallersAndAlwaysRing() {
+    var s = call(AppState(), at(23, 0)).state
+    s = engine.addToAllowlist(s, "011 2345 6789")
+    s = engine.addToGroup(s, "family", listOf("9123456780"))
+    assertEquals(listOf(caller, "011 2345 6789"), engine.replyCandidates(s, settings, at(23, 1)))
+    s = engine.setGroupAlwaysRing(s, "family", true)
+    assertEquals(3, engine.replyCandidates(s, settings, at(23, 1)).size)
+    // After the reply window the caller is no longer a candidate.
+    assertEquals(2, engine.replyCandidates(s, settings, at(23, 10)).size)
+  }
+
+  @Test
   fun lateEmergencyReply_isIgnored_andStrikeStays() {
     val s = call(AppState(), at(23, 0)).state
     val sms = engine.onSmsReceived(s, settings, caller, "emergency", at(23, 5))

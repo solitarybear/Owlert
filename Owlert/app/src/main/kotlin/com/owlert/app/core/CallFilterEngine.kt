@@ -132,6 +132,14 @@ class CallFilterEngine(private val zone: ZoneId = ZoneId.systemDefault()) {
     val display = rawNumber?.takeIf { it.isNotBlank() } ?: "Unknown"
     if (key.isEmpty()) return Result(SmsDecision.Ignore, state)
 
+    // The same reply can reach us twice (as an SMS and as the messaging app's notification),
+    // and people often send the keyword more than once. Don't wake twice for one emergency.
+    val passUntil0 = state.emergencyPasses[key]
+    if (passUntil0 != null) {
+      val grantedAt = passUntil0 - settings.emergencyPassMinutes.toLong() * MINUTE
+      if (now - grantedAt in 0 until DUPLICATE_REPLY_MS) return Result(SmsDecision.Ignore, state)
+    }
+
     val rec = state.callers[key]
     if (rec?.blocked == true) {
       return Result(
@@ -233,8 +241,23 @@ class CallFilterEngine(private val zone: ZoneId = ZoneId.systemDefault()) {
   private fun AppState.withEvents(events: List<LogEvent>): AppState =
     if (events.isEmpty()) this else copy(log = (events.sortedByDescending { it.time } + log).take(AppState.MAX_LOG))
 
+  /**
+   * Numbers that could send a valid emergency reply right now: callers waiting for a reply,
+   * the always-ring list and always-ring groups. Chat (RCS) replies only show the sender's
+   * contact name, so the app matches that name against these numbers.
+   */
+  fun replyCandidates(state0: AppState, settings: Settings, now: Long): List<String> {
+    val state = settle(state0, settings, now)
+    return (state.pending.map { it.displayNumber } +
+        state.allowlist +
+        state.groups.filter { it.alwaysRing }.flatMap { it.numbers })
+      .filter { PhoneNumbers.key(it).isNotEmpty() }
+      .distinctBy { PhoneNumbers.key(it) }
+  }
+
   companion object {
     const val MINUTE = 60_000L
+    const val DUPLICATE_REPLY_MS = 2 * MINUTE
 
     /** Whole-word, case-insensitive match, so "emergency!" counts but "nonemergency" doesn't. */
     fun containsKeyword(body: String, keyword: String): Boolean =
