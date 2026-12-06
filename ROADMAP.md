@@ -99,7 +99,19 @@ Engine notes: the strike is created in `CallFilterEngine.settle()`; it would ret
 so the text may go out at the next call/SMS/app open rather than exactly 2 minutes later, unless a
 timer is added).
 
-### 4. Other ideas
+### 4. Restore Do Not Disturb and volume after an emergency
+Today a valid EMERGENCY reply turns **Do Not Disturb off** and sets ring/alarm/notification volume to
+**max** for the whole phone, and leaves it that way. Owlert keeps silencing other SIM callers, but
+things it doesn't control (WhatsApp calls, other apps' notifications) stay loud for the rest of the night.
+
+Plan:
+- Before waking, save the current DND mode, ringer mode and volumes.
+- Restore them automatically when the ring-through pass ends (or when the user taps **Stop alarm** and
+  says "back to sleep"), unless the user changed them in the meantime.
+- Setting: **After an emergency: restore my sleep settings** (on by default) / keep everything loud.
+- Show "Sleep settings restored" in the Activity log.
+
+### 5. Other ideas
 - Morning summary notification ("3 calls silenced, 1 strike, 0 emergencies")
 - Different sleep hours per weekday (e.g. later on weekends)
 - Per-group custom auto-reply message (e.g. formal text for Work)
@@ -112,7 +124,7 @@ timer is added).
 - Translations (Hindi first)
 - Publish on Google Play / F-Droid (needs a privacy policy and Play's SMS/call-log permission review)
 
-### 5. iOS version (if possible)
+### 6. iOS version (if possible)
 Owner wants an iPhone version one day. What Apple allows today:
 - **Not possible on iOS:** silencing a specific call based on our own rules while it rings, sending
   an SMS automatically without the user tapping Send, or reading incoming SMS to spot EMERGENCY.
@@ -125,4 +137,4 @@ Owner wants an iPhone version one day. What Apple allows today:
 ## Research / open questions
 - Samsung "Call divert to voicemail" API for non-system apps
 - Battery impact on One UI over a full week
-- iOS: full feature set not feasible today; see section 5 for what a lighter version could do
+- iOS: full feature set not feasible today; see section 6 for what a lighter version could do
