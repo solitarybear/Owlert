@@ -47,7 +47,41 @@ Also coming: Google's **developer verification** for sideloaded apps (rolling ou
 from 2026). When it reaches India, the APK may need to be registered to a verified developer account
 to install on certified phones. Keep an eye on it.
 
-### 1. WhatsApp calls (and other internet calls)
+### 1. Work on every phone brand (found testing on a OnePlus)
+On a friend's **OnePlus**, two permissions were refused when allowing them: **Notifications** and
+one of **SMS / Chat replies (notification access)**. Other brands (Xiaomi/Redmi/POCO, Oppo,
+Realme, Vivo, Motorola) add their own restrictions on top of Android's.
+
+Likely causes to check:
+- **Android "Restricted settings"** for apps installed from a file: SMS and Notification access are
+  greyed out until App info → ⋮ → *Allow restricted settings*. The menu looks different per brand.
+- **Brand-specific blocks:** auto-start / background limits (OnePlus, Xiaomi), battery "deep
+  optimisation", extra "Display over other apps" or "Show on lock screen" switches (Xiaomi).
+- Some brands hide the notification-access screen or the call screening role under other names.
+
+Plan:
+- Test on more phones (borrow friends' phones, or Android emulators for each Android version).
+- Detect the brand and show **brand-specific setup steps** in the app, with a button to the right
+  settings screen.
+- When a permission is refused, explain what to do next instead of failing silently.
+- README: a "Setup on your phone brand" section (Samsung, OnePlus, Xiaomi, Oppo/Realme, Vivo, Pixel).
+- Owner to note the exact refused permission next time (screenshot).
+
+### 2. Full-screen emergency alarm screen
+Today the emergency shows the red full-screen alarm only when the phone is **locked / screen off**.
+If the phone is in use, Android shows a normal pop-up notification instead.
+
+Idea: always take over the whole screen, like an incoming call or an alarm clock, with big
+**Call back** and **Stop alarm** buttons.
+
+To figure out:
+- Android limits apps opening screens from the background. Options: the full-screen notification
+  (already used; on Android 14+ only auto-allowed for calling/alarm apps, otherwise the user must
+  allow "Full-screen notifications"), or "Display over other apps" (another special permission).
+- Which brands block it (ties in with section 1).
+- Design: what the screen shows (who, when, their message), snooze or not, how to stop.
+
+### 3. WhatsApp calls (and other internet calls)
 Today WhatsApp calls are invisible to the app: Android only lets call screening apps see SIM calls.
 
 Plan:
@@ -67,7 +101,7 @@ Known limits to keep in mind:
 Workarounds until then: WhatsApp → Settings → Privacy → Calls → *Silence unknown callers*, or Samsung
 Sleep mode with Do Not Disturb and starred contacts as exceptions.
 
-### 2. New frontend / UI redesign
+### 4. New frontend / UI redesign
 - Proper visual design and a night-mode-first theme that matches the logo
 - Onboarding flow (step-by-step first-run setup instead of a checklist)
 - Home dashboard: tonight's summary, a "morning report" of who called while you slept
@@ -75,7 +109,7 @@ Sleep mode with Do Not Disturb and starred contacts as exceptions.
 - **Logo refresh:** make the owl more cartoon-style (friendlier, more expressive character) while
   keeping the idea of one eye asleep and one eye watching
 
-### 3. Tell callers when they get a strike
+### 5. Tell callers when they get a strike
 When a caller gets a strike (no emergency reply in time), optionally text them so they know where
 they stand, e.g. "1 of 3" or "2 of 3", with a short, **polite** explanation.
 
@@ -99,7 +133,7 @@ Engine notes: the strike is created in `CallFilterEngine.settle()`; it would ret
 so the text may go out at the next call/SMS/app open rather than exactly 2 minutes later, unless a
 timer is added).
 
-### 4. Restore Do Not Disturb and volume after an emergency
+### 6. Restore Do Not Disturb and volume after an emergency
 Today a valid EMERGENCY reply turns **Do Not Disturb off** and sets ring/alarm/notification volume to
 **max** for the whole phone, and leaves it that way. Owlert keeps silencing other SIM callers, but
 things it doesn't control (WhatsApp calls, other apps' notifications) stay loud for the rest of the night.
@@ -111,7 +145,7 @@ Plan:
 - Setting: **After an emergency: restore my sleep settings** (on by default) / keep everything loud.
 - Show "Sleep settings restored" in the Activity log.
 
-### 5. Other ideas
+### 7. Other ideas
 - Morning summary notification ("3 calls silenced, 1 strike, 0 emergencies")
 - Different sleep hours per weekday (e.g. later on weekends)
 - Per-group custom auto-reply message (e.g. formal text for Work)
@@ -124,7 +158,7 @@ Plan:
 - Translations (Hindi first)
 - Publish on Google Play / F-Droid (needs a privacy policy and Play's SMS/call-log permission review)
 
-### 6. iOS version (if possible)
+### 8. iOS version (if possible)
 Owner wants an iPhone version one day. What Apple allows today:
 - **Not possible on iOS:** silencing a specific call based on our own rules while it rings, sending
   an SMS automatically without the user tapping Send, or reading incoming SMS to spot EMERGENCY.
@@ -137,4 +171,4 @@ Owner wants an iPhone version one day. What Apple allows today:
 ## Research / open questions
 - Samsung "Call divert to voicemail" API for non-system apps
 - Battery impact on One UI over a full week
-- iOS: full feature set not feasible today; see section 6 for what a lighter version could do
+- iOS: full feature set not feasible today; see section 8 for what a lighter version could do
